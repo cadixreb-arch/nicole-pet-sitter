@@ -1,0 +1,54 @@
+:root{--teal:#4f8f8b;--teal-l:#dcece9;--coral:#e8806a;--coral-l:#fbe3dc;--navy:#2f4a5e;--cream:#faf6ee;--yellow:#f2c35e;--line:#e7dfd0;--muted:#7a7468}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--navy);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line);font-weight:700}
+.top .logo{width:34px;height:34px;border-radius:50%}
+main{padding:14px 14px 96px;max-width:680px;margin:0 auto}
+.tabs{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{flex:1;text-align:center;padding:8px 0 10px;text-decoration:none;color:var(--muted);font-size:22px}
+.tabs a span{display:block;font-size:12px;margin-top:2px}
+.tabs a.on{color:var(--teal);font-weight:700}
+h1{font-size:22px;margin:4px 0 12px}h2{font-size:18px;margin:18px 0 8px}h3{font-size:16px;margin:12px 0 6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px}
+.muted{color:var(--muted);font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:8px}
+button,.btn{font:inherit;border:0;border-radius:12px;padding:12px 16px;background:var(--teal);color:#fff;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn2{background:var(--teal-l);color:var(--navy)}
+.btn-coral{background:var(--coral)}
+.btn-ghost{background:transparent;color:var(--teal);padding:8px 10px}
+.btn-danger{background:#fff;color:#b5443a;border:1px solid #e6b8b2}
+.wide{width:100%}
+.small{padding:8px 12px;font-size:15px}
+input,textarea,select{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--navy)}
+textarea{min-height:70px}
+label{display:block;margin:10px 0 4px;font-weight:600;font-size:15px}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.choice{border:2px solid var(--line);background:#fff;color:var(--navy);border-radius:12px;padding:12px 14px;font-weight:600}
+.choice.on{border-color:var(--teal);background:var(--teal-l)}
+.badge{display:inline-block;font-size:12px;padding:3px 8px;border-radius:20px;background:var(--teal-l);margin:2px 4px 2px 0}
+.badge.coral{background:var(--coral-l)}.badge.yellow{background:#fbefcf}
+.job{cursor:pointer}
+.job .det{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.price-line{display:flex;justify-content:space-between;padding:4px 0}
+.price-line.neg span:last-child{color:#b5443a}
+.total{font-size:20px;font-weight:800;border-top:2px solid var(--navy);margin-top:6px;padding-top:8px}
+.steps{display:flex;gap:4px;margin-bottom:12px}
+.steps button{flex:1;padding:8px 2px;font-size:12px;background:var(--teal-l);color:var(--navy)}
+.steps button.on{background:var(--teal);color:#fff}
+.visit{display:flex;gap:12px;align-items:flex-start}
+.visit .time{font-weight:800;font-size:20px;min-width:62px}
+.visit input[type=checkbox]{width:30px;height:30px;margin-top:2px;accent-color:var(--teal)}
+.visit.done{opacity:.55}.visit.done .what{text-decoration:line-through}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.photos img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.ph{position:relative}.ph button{position:absolute;top:-6px;right:-6px;padding:2px 7px;border-radius:50%;font-size:13px;background:#b5443a}
+.toggle{display:flex;align-items:center;gap:10px;margin:10px 0;font-weight:600}
+.toggle input{width:24px;height:24px;accent-color:var(--teal)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.dog{border-left:4px solid var(--yellow);padding-left:10px;margin:10px 0}
+.sticky-actions{position:sticky;bottom:70px;display:flex;gap:8px;margin-top:16px}
+.sticky-actions button{flex:1}
+.info p{margin:4px 0}
+.fullimg{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:20}
+.fullimg img{max-width:96%;max-height:90%}

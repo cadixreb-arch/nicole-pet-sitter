@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4f8f8b">
+<title>Nicole Pet Sitter</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <img src="icons/icon-192.png" alt="" class="logo">
+  <span id="title">Nicole Pet Sitter</span>
+</header>
+<main id="view"></main>
+<nav class="tabs">
+  <a href="#oggi" data-tab="oggi">📅<span>Oggi</span></a>
+  <a href="#clienti" data-tab="clienti">🐶<span>Clienti</span></a>
+  <a href="#servizi" data-tab="servizi">💶<span>I miei servizi</span></a>
+</nav>
+<script src="logic.js"></script>
+<script src="db.js"></script>
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>

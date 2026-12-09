@@ -1,0 +1,16 @@
+{
+  "name": "Nicole Pet Sitter",
+  "short_name": "Pet Sitter",
+  "description": "Clienti, lavori e preventivi di Nicole",
+  "lang": "it",
+  "start_url": "./index.html#oggi",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf6ee",
+  "theme_color": "#4f8f8b",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -15,9 +15,29 @@
     });
     return t.replace(/\b(uno|una|due|tre|quattro|cinque|sei|sette|otto|nove|dieci|undici|dodici|tredici|quattordici|quindici|sedici|diciassette|diciotto|diciannove|venti|trenta|quaranta|cinquanta|sessanta|settanta|ottanta|novanta|cento|duecento|trecento|quattrocento|cinquecento)\b/g, (w) => String(NUM[w]));
   }
+  const FILLERS = /(^|[\s,])(ehm+|ehh*|eh|uhm+|mmm+|mh+|cioè|cioe|tipo|allora|praticamente|diciamo|vabbè|vabbe|insomma|aspetta|boh|ecco|senti|dunque|comunque|quindi|ok|okay)(?=[\s,.!?]|$)[,]?/giu;
+  function cleanSpeech(raw) {
+    let t = String(raw || '').replace(FILLERS, '$1').replace(FILLERS, '$1').replace(/\.{2,}|…/g, ' ').replace(/\s+/g, ' ').trim();
+    const ws = t.split(' '); const out = [];
+    for (let i = 0; i < ws.length; i++) {
+      const w = ws[i], n = ws[i + 1], lw = w.toLowerCase().replace(/[-,]/g, ''), ln = (n || '').toLowerCase().replace(/[-,]/g, '');
+      if (!lw) continue;
+      if (n && lw === ln && !/^\d+$/.test(lw)) continue;                // "bartoli bartoli"
+      if (n && lw.length <= 4 && ln.length > lw.length && ln.startsWith(lw)) continue; // "bar- bartoli", "ba bartoli"
+      out.push(w.replace(/-$/, ''));
+    }
+    return out.join(' ').replace(/^[,\s]+|[,\s]+$/g, '');
+  }
+  function lev(a, b) { const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 9; const d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j;
+    for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
   function norm(t) {
     return wordsToNumbers(String(t || '').toLowerCase().replace(/[€]/g, ' euro ').replace(/\s+/g, ' ').replace(/[.!?;]/g, ',').trim())
-      .replace(/\bun\b/g, '1');
+      .replace(/\bun\b/g, '1')
+      .replace(/(\d+)\s*[°º]/g, '$1')
+      .replace(/\b(dal|dall'|al|all'|il|del|dell'|fino al|e)\s*(primo|prima)\b/g, '$1 1')
+      .replace(/\b(primo|prima)\s+(?=(di\s+)?(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\b)/g, '1 ')
+      .replace(/\bdall'\s*/g, 'dal ').replace(/\ball'\s*/g, 'al ').replace(/\bdell'\s*/g, 'del ')
+      .replace(/\b(\d{1,2})\s+di\s+(gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\b/g, '$1 $2');
   }
 
   function guessYear(m, d, today, after) {
@@ -40,8 +60,11 @@
     }
     m = t.match(/\bdal(?:l')?\s*(\d{1,2})[\/\-](\d{1,2})\s*al(?:l')?\s*(\d{1,2})[\/\-](\d{1,2})/);
     if (m) { const from = guessYear(+m[2], +m[1], today); return { from, to: guessYear(+m[4], +m[3], today, from) }; }
-    m = t.match(new RegExp(`\\b(?:il|per il|solo il)\\s*(\\d{1,2})\\s*${MON}`));
+    m = t.match(new RegExp(`\\b(\\d{1,2})\\s*(?:-|e|al|fino al)\\s*(\\d{1,2})\\s*${MON}`));
+    if (m) { const mo = MONTHS.indexOf(m[3]) + 1, from = guessYear(mo, +m[1], today); return { from, to: guessYear(mo, +m[2], today, from) }; }
+    m = t.match(new RegExp(`\\b(?:il|per il|solo il|dal|del|al|in|a|giorno|di)\\s*(\\d{1,2})\\s*${MON}`)) || t.match(new RegExp(`^(\\d{1,2})\\s*${MON}`));
     if (m) { const d = guessYear(MONTHS.indexOf(m[2]) + 1, +m[1], today); return { from: d, to: d }; }
+    if (/\bdopodomani\b/.test(t)) { const d = addDaysStr(today, 2); return { from: d, to: d }; }
     if (/\bdomani\b/.test(t)) { const d = addDaysStr(today, 1); return { from: d, to: d }; }
     if (/\boggi\b/.test(t)) return { from: today, to: today };
     return null;
@@ -54,6 +77,12 @@
     }
     // nomi: "di nome Rex" / "si chiama Rex" / "chiamati Bunny e Fiocco"
     const nm = t.match(/\b(?:di nome|si chiama(?:no)?|chiamat[oiae])\s+([a-zà-ù' ,]+?)\s*(?:$|,?\s*\b(?:dal|da|il|con|telefono|numero|cellulare|alle|in macchina|a piedi|abita|indirizzo)\b)/);
+    if (!nm && out.length) {
+      const STOP = /^(dal|al|il|la|lo|con|alle|in|a|da|di|per|telefono|numero|cellulare|un|una|uno|e|che|sono|ha|passaggi?|giorni?|e\s)$/;
+      const sw = SPECIES.map(([, r]) => r.source.replace(/^\^|\$$/g, '')).join('|');
+      const mm = t.match(new RegExp(`\\b\\d+\\s+(?:${sw})\\s*[,:]?\\s*(?:che si chiamano\\s+)?([a-zà-ù']+(?:\\s*(?:,|\\be\\b)\\s*[a-zà-ù']+)*)`));
+      if (mm && mm[mm.length - 1]) { const names = mm[mm.length - 1].split(/\s*(?:,|\be\b)\s*/).filter(Boolean); if (names.length === out.length && names.every((n) => !STOP.test(n) && !/^\d/.test(n))) names.forEach((n, i) => { out[i].name = n.charAt(0).toUpperCase() + n.slice(1); }); }
+    }
     if (nm) nm[1].replace(/,+$/, '').split(/\s*(?:,| e )\s*/).filter(Boolean).forEach((n, i) => { if (!out[i]) out[i] = { species: 'Cane' }; out[i].name = n.replace(/\b\w/g, (c) => c.toUpperCase()); });
     return out;
   }
@@ -77,7 +106,11 @@
     if (best) return best.c;
     // solo il cognome o solo il nome, se è unico
     const hits = clients.filter((c) => String(c.name || '').toLowerCase().split(/\s+/).some((p) => p.length > 2 && new RegExp(`\\b${p}\\b`).test(t)));
-    return hits.length === 1 ? hits[0] : null;
+    if (hits.length === 1) return hits[0];
+    // nomi capiti male dal microfono (es. Bertoli/Bartoli)
+    const words = t.split(/[\s,]+/).filter((w) => w.length >= 5);
+    const near = clients.filter((c) => String(c.name || '').toLowerCase().split(/\s+/).some((p) => p.length >= 5 && words.some((w) => lev(w, p) <= (p.length >= 7 ? 2 : 1))));
+    return near.length === 1 ? near[0] : null;
   }
   function newClientName(t) {
     const m = t.match(/\b(?:per|cliente|signora|signor|signore)\s+([a-zà-ù']+(?:\s+[a-zà-ù']+)?)/);
@@ -106,12 +139,52 @@
 
   /* Ritorna { kind, client, newClient, ...campi, understood: [frasi] } */
   function parse(text, ctx) {
+    text = cleanSpeech(text);
     const t = norm(text), today = ctx.today, understood = [];
     const rawPhone = String(text || '').toLowerCase().match(/\b(?:telefono|numero|cellulare)\s*(?:è|e)?\s*:?\s*((?:\+?\d[\s.-]?){8,14}\d)/);
     const r = { text: t, understood };
     const client = findClient(t, ctx.clients);
     r.client = client || null;
-    const isNewJob = /\bnuov[oa]\s+lavoro\b|\blavoro nuovo\b|\bpreventivo\b/.test(t);
+    const raw = String(text || '').trim();
+    // DOMANDE
+    const isQ = /\?\s*$/.test(raw) || /^(chi|cosa|che cosa|che|quanto|quanti|quante|quali|quale|quando|a chi|sono libera|sono disponibile|ho (dei|qualche|lavori|impegni|da|qualcosa)|dimmi|fammi vedere|mostrami|elenca|qual è|c'è|ci sono)/.test(t);
+    if (isQ) {
+      r.kind = 'ask'; r.dates = parseDates(t, today);
+      if (/preventiv/.test(t) && /mandar|inviar|devo|fare|ancora/.test(t)) r.ask = 'preventivo';
+      else if (/attesa|aspett|rispost|risposto/.test(t)) r.ask = 'attesa';
+      else if (/rifiutat|detto (di )?no/.test(t)) r.ask = 'rifiutati';
+      else if (/conferm/.test(t)) r.ask = 'confermati';
+      else if (/guadagn|incassat|quanto ho fatto|entrat/.test(t)) r.ask = 'guadagno';
+      else if (/pagar|pagato|pagat|incassare|deve(no)? (ancora )?(dei )?soldi|mi deve/.test(t)) r.ask = 'pagare';
+      else if (/non ci sono|bloccat|ferie|vacanz|non sono disponibile|giorni liberi|indisponibil/.test(t)) r.ask = 'blocchi';
+      else if (/liber[ao]|disponibil|posso prendere|posso fare|occupat/.test(t)) r.ask = 'libera';
+      else if (client && /telefono|numero|chiamare|indirizzo|dove abita|veterinari/.test(t)) r.ask = 'contatti';
+      else if (client) r.ask = 'cliente';
+      else if (/settimana/.test(t)) r.ask = 'settimana';
+      else if (r.dates || /oggi|domani|cosa ho|che ho|impegni|lavori ho|servizi|chi ho/.test(t)) r.ask = 'agenda';
+      else r.ask = null;
+      if (/questo mese|del mese/.test(t)) r.month = today.slice(0, 7);
+      const mm = t.match(new RegExp(`\\b(?:a|di|in|per)\\s+${MON}`)); if (mm) { const mo = MONTHS.indexOf(mm[1]) + 1; let y = +today.slice(0, 4); if (`${y}-${pad(mo)}` > today.slice(0, 7)) y--; r.month = `${y}-${pad(mo)}`; }
+      if (/mese scorso/.test(t)) { let [y, mo] = today.split('-').map(Number); mo--; if (!mo) { mo = 12; y--; } r.month = `${y}-${pad(mo)}`; }
+      return r;
+    }
+    // GIORNI IN CUI NON CI SEI
+    if (/\b(togli|cancella|elimina|leva|rimuovi)(mi)?\b.*\b(blocc|non ci sono|ferie|vacanz|giorn[oi] liber)|\bsono di nuovo disponibile|\briapri\b/.test(t)) { r.kind = 'unblock'; r.dates = parseDates(t, today); return r; }
+    if (/\bnon ci sono\b|\bnon ci sarò\b|\bnon sono disponibile\b|\bnon posso lavorare\b|\bblocca(mi)?\b|\bsegna(mi)?\b.*\b(liber[oi]|ferie|vacanz|non ci sono)|\bsono in (ferie|vacanza)\b|\bvado in (ferie|vacanza)\b|\bniente lavori\b/.test(t)) {
+      r.kind = 'block'; r.dates = parseDates(t, today);
+      const why = raw.match(/\b(?:perché|perchè|per via|motivo)\s+(.+)$/i); r.reason = why ? why[1].replace(/^(che |di )/i, '').trim() : (/ferie|vacanz/.test(t) ? 'Ferie' : '');
+      return r;
+    }
+    // CAMBIO NOME
+    const rn = raw.match(/\b(?:cambia(?:mi)?|modifica(?:mi)?|correggi(?:mi)?|rinomina(?:mi)?)\s+(?:il\s+)?(nome e cognome|nome|cognome)?\s*(?:di|del cliente|a)?\s*.+?\s+(?:in|con)\s+([A-Za-zÀ-ÿ' ]+?)\s*[.!]?$/i);
+    if (rn && client) {
+      const part = (rn[1] || 'nome e cognome').toLowerCase(), nw = rn[2].trim().split(/\s+/).map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+      const old = client.name.trim().split(/\s+/);
+      let name = nw.join(' ');
+      if (nw.length === 1 && old.length > 1) name = part === 'nome' ? [nw[0], ...old.slice(1)].join(' ') : [...old.slice(0, -1), nw[0]].join(' ');
+      r.kind = 'edit'; r.rename = name;
+    }
+    const isNewJob = /\bnuov[oa]\s+(lavoro|preventivo)\b|\blavoro nuovo\b|\bfa(mmi|i|re) (un )?preventivo\b/.test(t);
     const isNewClient = /\bnuov[oa]\s+client[ei]\b|\bsalva(mi)?\s+(il\s+)?cliente\b/.test(t);
     r.kind = isNewJob ? 'job' : isNewClient ? 'client' : client ? 'edit' : 'unknown';
     if (!client && (isNewJob || isNewClient)) { r.newClientName = newClientName(t); }
@@ -136,8 +209,17 @@
     r.paid = /\bha pagato\b|\bpagato\b|\bsaldato\b/.test(t) && !/non ha pagato|da pagare/.test(t) ? true : /non ha pagato|da pagare/.test(t) ? false : null;
     r.deposit = parseMoney(t, 'acconto');
     r.note = (t.match(/\bnota[:]?\s+(.+)$/) || [])[1] || '';
+    if (r.kind === 'edit') {
+      if (/\b(cambia|sposta|modifica|ha cambiato|spostato|cambiato)\w*\b.*\b(giorn|date|data|period)|\b(giorn|date)\w*\b.*\b(cambiat|spostat)|\bsposta(mi)?\b/.test(t)) r.newDates = parseDates(t, today);
+      const pc = t.match(/\b(\d+)\s*passagg/) || (/passagg|mettine|fanne|solo/.test(t) && t.match(/\b(?:solo|mettine|fanne|metti)\s+(\d+)\b/));
+      if (pc && /passagg|mettine|fanne/.test(t)) r.passCount = +pc[1];
+      if (/ha (confermato|accettato)|\bconfermat[oa]\b|\bconferma(lo)?\b|ha detto (di )?s[iì]/.test(t)) r.status = 'confermato';
+      else if (/rifiutat|ha detto (di )?no|non (lo )?vuole|non se ne fa niente|annullat|ha annullato|disdett/.test(t)) r.status = 'rifiutato';
+      else if (/(ho )?mandato (il )?preventivo|preventivo mandato|inviato (il )?preventivo|aspetto (la )?rispost|in attesa/.test(t)) r.status = 'attesa';
+      if (r.newDates && r.price === null) r.price = null;
+    }
     return r;
   }
-  const V = { parse, norm, parseDates, parseAnimals, parseTimes, wordsToNumbers };
+  const V = { parse, cleanSpeech, findClient, matchServices, parseMoney, norm, parseDates, parseAnimals, parseTimes, wordsToNumbers };
   if (typeof module !== 'undefined' && module.exports) module.exports = V; else root.V = V;
 })(this);

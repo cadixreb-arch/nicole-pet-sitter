@@ -66,3 +66,13 @@ label{display:block;margin:10px 0 4px;font-weight:600;font-size:15px}
 #calday .visit{cursor:pointer}
 .mic{font-size:22px;text-decoration:none;background:var(--teal-l);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
 .vlist{padding-left:18px;margin:6px 0 12px}.vlist li{margin:4px 0}.vlist select{width:auto;padding:6px}
+.cal-day.blocked{background:#f6c9c2;border-color:#e09a8f}.cal-day.blocked span{color:#8f2f24}.cal-day i{font-style:normal;font-size:11px;line-height:1}
+.blockcard{background:#fde4df;border-color:#f0b8ae}
+.ex{font-size:15px;cursor:pointer}.ex .badge{margin-right:6px}
+.chat{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.bubble{max-width:85%;padding:10px 12px;border-radius:16px;line-height:1.35}
+.bubble.bot{background:#fff;border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.bubble.me{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.bubble.wide{max-width:100%;width:100%;padding:0;border:0;background:none}
+.chat-input{position:sticky;bottom:70px;display:flex;gap:6px;align-items:flex-end;background:var(--cream);padding:6px 0}
+.chat-input textarea{min-height:46px;flex:1}.chat-input button{padding:12px 14px}

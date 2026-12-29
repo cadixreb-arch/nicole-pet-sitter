@@ -52,3 +52,17 @@ label{display:block;margin:10px 0 4px;font-weight:600;font-size:15px}
 .info p{margin:4px 0}
 .fullimg{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:20}
 .fullimg img{max-width:96%;max-height:90%}
+
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0}
+.cal-h{text-align:center;font-size:12px;color:var(--muted);font-weight:700}
+.cal-day{background:#fff;color:var(--navy);border:1px solid var(--line);border-radius:10px;padding:6px 0;min-height:50px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:600}
+.cal-day.hol span{color:#b5443a}
+.cal-day.busy{background:var(--teal-l)}
+.cal-day b{background:var(--teal);color:#fff;border-radius:10px;font-size:12px;padding:1px 7px}
+.cal-day.today{border:2px solid var(--coral)}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:14px;z-index:30}
+.overlay .card{width:100%;max-width:560px;max-height:90vh;overflow:auto}
+.cal-day.sel{outline:3px solid var(--navy);outline-offset:-1px}
+#calday .visit{cursor:pointer}
+.mic{font-size:22px;text-decoration:none;background:var(--teal-l);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center}
+.vlist{padding-left:18px;margin:6px 0 12px}.vlist li{margin:4px 0}.vlist select{width:auto;padding:6px}

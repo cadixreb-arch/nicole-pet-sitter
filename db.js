@@ -29,6 +29,7 @@ const DB = (() => {
     all: (store) => tx(store, 'readonly', (s) => s.getAll()),
     put: (store, obj) => tx(store, 'readwrite', (s) => s.put(obj)),
     del: (store, id) => tx(store, 'readwrite', (s) => s.delete(id)),
+    clear: (store) => tx(store, 'readwrite', (s) => s.clear()),
     getKV: (k) => tx('kv', 'readonly', (s) => s.get(k)),
     setKV: (k, v) => tx('kv', 'readwrite', (s) => s.put(v, k)),
   };
